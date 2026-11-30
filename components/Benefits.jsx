@@ -33,12 +33,15 @@ export default function Benefits() {
   const update = () => {
     const el = track.current;
     if (!el) return;
-    setEdge({ start: el.scrollLeft < 8, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 8 });
+    const start = el.scrollLeft < 8;
+    const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
+    // Only re-render when an edge actually flips, not on every scroll event.
+    setEdge((prev) => (prev.start === start && prev.end === end ? prev : { start, end }));
   };
 
   useEffect(() => {
     update();
-    window.addEventListener("resize", update);
+    window.addEventListener("resize", update, { passive: true });
     return () => window.removeEventListener("resize", update);
   }, []);
 
@@ -86,13 +89,12 @@ export default function Benefits() {
                 className="rounded-[22px] shadow-[0_24px_40px_-24px_rgba(0,0,0,.45)]"
               >
                 <Mesh palette={b.pal} offset={i * -3} className="grid aspect-square place-items-center rounded-[22px]">
-                  <motion.div
-                    animate={{ y: [0, -6, 0], rotate: [0, i % 2 ? 4 : -4, 0] }}
-                    transition={{ duration: 4 + (i % 3), repeat: Infinity, ease: "easeInOut" }}
-                    className="h-[58%] w-[58%] transition duration-500 [transform-style:preserve-3d] group-hover:[transform:perspective(400px)_rotateY(18deg)_rotateX(8deg)_scale(1.08)]"
+                  <div
+                    className="idle-float h-[58%] w-[58%] transition-transform duration-500 [transform-style:preserve-3d] group-hover:[transform:perspective(400px)_rotateY(18deg)_rotateX(8deg)_scale(1.08)]"
+                    style={{ "--bob": "-6px", "--dur": `${4 + (i % 3)}s`, "--dur-r": `${(4 + (i % 3)) / 2}s`, "--r1": `${i % 2 ? 4 : -4}deg` }}
                   >
                     <Icon3D name={b.icon} tint={b.tint} className="h-full w-full" />
-                  </motion.div>
+                  </div>
                 </Mesh>
               </motion.div>
               <h3 className="mt-3.5 text-[14px] font-medium tracking-[-0.01em]">{b.title}</h3>

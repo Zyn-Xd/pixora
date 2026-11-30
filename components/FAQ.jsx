@@ -74,9 +74,9 @@ export default function FAQ() {
             className="rounded-[26px] shadow-[0_30px_60px_-30px_rgba(255,74,28,.7)]"
           >
             <Mesh palette="ember" className="rounded-[26px] p-5 text-white">
-            <motion.div animate={{ rotate: [0, -10, 10, 0] }} transition={{ duration: 3, repeat: Infinity, repeatDelay: 2 }} className="w-fit">
+            <div className="idle-wiggle w-fit">
               <Smiley className="h-20 w-20 drop-shadow-[0_14px_18px_rgba(0,0,0,.3)]" color="#ffc800" />
-            </motion.div>
+            </div>
             <h3 className="mt-14 text-[30px] leading-[0.95] tracking-[-0.04em]">
               Book a 15-min
               <br />

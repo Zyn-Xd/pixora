@@ -10,21 +10,23 @@ import { Eyebrow, Magnetic, Reveal, Smiley, SplitHeading, StartPill, ease, useFi
 function AnimatedNumber({ value }) {
   const ref = useRef(null);
   const inView = useInView(ref, { once: true });
-  const [n, setN] = useState(0);
   const prev = useRef(0);
 
   useEffect(() => {
     if (!inView) return;
+    // Tween writes text directly — no React re-render per frame.
     const c = animate(prev.current, value, {
       duration: 1.2,
       ease,
-      onUpdate: (v) => setN(Math.round(v)),
+      onUpdate: (v) => {
+        prev.current = v;
+        if (ref.current) ref.current.textContent = `$${Math.round(v).toLocaleString()}`;
+      },
     });
-    prev.current = value;
     return () => c.stop();
   }, [value, inView]);
 
-  return <span ref={ref}>${n.toLocaleString()}</span>;
+  return <span ref={ref}>$0</span>;
 }
 
 function MemberCard() {
@@ -51,15 +53,13 @@ function MemberCard() {
     >
       <Mesh palette="hero" className="aspect-[1.55] rounded-[20px]">
       {faces.map((f, i) => (
-        <motion.div
+        <div
           key={i}
-          className="absolute w-[36%]"
-          style={{ left: f.x, top: f.y }}
-          animate={{ rotate: [0, i % 2 ? 8 : -8, 0] }}
-          transition={{ duration: 4 + i, repeat: Infinity, ease: "easeInOut" }}
+          className="idle-sway absolute w-[36%]"
+          style={{ left: f.x, top: f.y, "--dur": `${(4 + i) / 2}s`, "--r1": `${i % 2 ? 8 : -8}deg` }}
         >
           <Smiley color={f.c} face={f.f} className="w-full" blinkDelay={i * 0.5} />
-        </motion.div>
+        </div>
       ))}
       <span className="absolute bottom-3 left-4 rotate-[-28deg] font-mono text-[8px] tracking-[0.2em] text-white/90">MONTHLY CLUB</span>
       </Mesh>
@@ -97,8 +97,8 @@ export default function Pricing() {
 
         <Reveal delay={0.12}>
           <div className="relative isolate h-full overflow-hidden rounded-[26px] bg-[#121212] p-6 text-white shadow-[0_30px_70px_-30px_rgba(0,0,0,.7),inset_0_1px_0_rgba(255,255,255,.08)] md:p-8">
-            <div aria-hidden className="absolute -right-24 -top-24 -z-10 h-72 w-72 rounded-full bg-[#ff6a13]/25 blur-3xl" style={{ animation: "drift-b 14s ease-in-out infinite" }} />
-            <div aria-hidden className="absolute -bottom-32 left-10 -z-10 h-72 w-72 rounded-full bg-[#7c3aed]/25 blur-3xl" style={{ animation: "drift-a 18s ease-in-out infinite" }} />
+            <div aria-hidden className="absolute -right-36 -top-36 -z-10 h-[384px] w-[384px] rounded-full bg-[radial-gradient(closest-side,rgba(255,106,19,.25),rgba(255,106,19,.12)_55%,transparent)]" style={{ animation: "drift-b 14s ease-in-out infinite" }} />
+            <div aria-hidden className="absolute -bottom-44 left-0 -z-10 h-[384px] w-[384px] rounded-full bg-[radial-gradient(closest-side,rgba(124,58,237,.25),rgba(124,58,237,.12)_55%,transparent)]" style={{ animation: "drift-a 18s ease-in-out infinite" }} />
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h3 className="text-[18px] font-medium">Monthly Club</h3>
               <div className="relative flex rounded-full bg-white/[.07] p-1 text-[10px]">

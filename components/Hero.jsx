@@ -1,23 +1,21 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { brand } from "@/lib/content";
 import Mesh from "./Mesh";
 import { INTRO } from "./Experience";
-import { Smiley, Sticker, StartPill, ease } from "./ui";
+import { Smiley, Sticker, StartPill, ease, useVisibleInterval } from "./ui";
 
 const WORDS = ["spark", "twist", "glow", "punch"];
 
 function RotatingWord() {
   const [i, setI] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setI((v) => (v + 1) % WORDS.length), 2600);
-    return () => clearInterval(t);
-  }, []);
+  const ref = useRef(null);
+  useVisibleInterval(ref, () => setI((v) => (v + 1) % WORDS.length), 2600);
   return (
-    <motion.span layout className="relative inline-flex overflow-hidden pb-[0.14em] pr-[0.08em] align-bottom">
+    <motion.span ref={ref} layout className="relative inline-flex overflow-hidden pb-[0.14em] pr-[0.08em] align-bottom">
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span
           key={WORDS[i]}
@@ -89,16 +87,18 @@ function HeroCard() {
                 <motion.div
                   key={i}
                   className={`absolute ${s.cls}`}
-                  initial={{ scale: 0, rotate: s.r[0] - 60 }}
-                  animate={{ scale: 1, rotate: s.r, y: [0, i % 2 ? 5 : -5, 0] }}
-                  transition={{
-                    scale: { type: "spring", stiffness: 220, damping: 12, delay: INTRO + 0.6 + i * 0.1 },
-                    rotate: { duration: 5 + i, repeat: Infinity, repeatType: "mirror", ease: "easeInOut" },
-                    y: { duration: 4 + i, repeat: Infinity, ease: "easeInOut" },
-                  }}
-                  whileHover={{ scale: 1.15, rotate: 0 }}
+                  initial={{ scale: 0, rotate: -60 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  transition={{ type: "spring", stiffness: 220, damping: 12, delay: INTRO + 0.6 + i * 0.1 }}
+                  whileHover={{ scale: 1.15 }}
                 >
-                  <Sticker bg={s.bg} color={s.c} face={s.f} className="h-full w-full" blinkDelay={s.d} />
+                  {/* idle bob + sway runs in CSS, not a JS loop */}
+                  <div
+                    className="idle-float h-full w-full"
+                    style={{ "--bob": `${i % 2 ? 5 : -5}px`, "--dur": `${4 + i}s`, "--dur-r": `${5 + i}s`, "--r0": `${s.r[0]}deg`, "--r1": `${s.r[1]}deg` }}
+                  >
+                    <Sticker bg={s.bg} color={s.c} face={s.f} className="h-full w-full" blinkDelay={s.d} />
+                  </div>
                 </motion.div>
               ))}
             </div>
@@ -146,7 +146,10 @@ export default function Hero() {
   const my = useMotionValue(30);
   const sx = useSpring(mx, { stiffness: 40, damping: 20 });
   const sy = useSpring(my, { stiffness: 40, damping: 20 });
-  const bg = useMotionTemplate`radial-gradient(600px circle at ${sx}% ${sy}%, rgba(255,79,216,.13), transparent 60%)`;
+  // Move a pre-painted glow with transforms (compositor only) instead of
+  // repainting a full-section gradient on every mousemove.
+  const gx = useTransform(sx, (v) => `${v}%`);
+  const gy = useTransform(sy, (v) => `${v}%`);
 
   return (
     <section
@@ -158,7 +161,11 @@ export default function Hero() {
       }}
       className="relative"
     >
-      <motion.div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: bg }} />
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+        <motion.div className="absolute inset-0" style={{ x: gx, y: gy }}>
+          <div className="absolute left-0 top-0 h-[720px] w-[720px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(closest-side,rgba(255,79,216,.13),transparent)]" />
+        </motion.div>
+      </div>
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-28 md:gap-14 md:grid-cols-[1.25fr_1fr] md:pb-28 md:pt-40">
         <div>
           <h1 className="text-[42px] font-normal leading-[0.96] tracking-[-0.05em] min-[380px]:text-[50px] sm:text-[70px] md:text-[86px]">

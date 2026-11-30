@@ -219,8 +219,8 @@ function SmileyPile() {
 export default function Footer() {
   return (
     <footer className="relative isolate overflow-hidden bg-night text-white">
-      <div aria-hidden className="absolute -right-40 top-10 -z-10 h-[420px] w-[420px] rounded-full bg-[#7c3aed]/25 blur-[100px]" style={{ animation: "drift-a 20s ease-in-out infinite" }} />
-      <div aria-hidden className="absolute -left-20 bottom-0 -z-10 h-[360px] w-[360px] rounded-full bg-[#ff2e88]/20 blur-[100px]" style={{ animation: "drift-c 24s ease-in-out infinite" }} />
+      <div aria-hidden className="absolute -right-[260px] -top-[60px] -z-10 h-[660px] w-[660px] rounded-full bg-[radial-gradient(closest-side,rgba(124,58,237,.25),rgba(124,58,237,.1)_60%,transparent)]" style={{ animation: "drift-a 20s ease-in-out infinite" }} />
+      <div aria-hidden className="absolute -bottom-[120px] -left-[140px] -z-10 h-[600px] w-[600px] rounded-full bg-[radial-gradient(closest-side,rgba(255,46,136,.2),rgba(255,46,136,.08)_60%,transparent)]" style={{ animation: "drift-c 24s ease-in-out infinite" }} />
       <div className="mx-auto max-w-6xl px-5 pt-14 md:pt-20">
         <Logo dark />
         <div className="mt-10 grid items-start gap-10 md:grid-cols-[1.3fr_1fr]">

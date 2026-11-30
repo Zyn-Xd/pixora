@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check } from "lucide-react";
 import { pricing, steps } from "@/lib/content";
 import Mesh from "./Mesh";
-import { Reveal, SplitHeading, Smiley, ease } from "./ui";
+import { Reveal, SplitHeading, Smiley, ease, useVisibleInterval } from "./ui";
 
 function CursorArrow({ label, color = "#121212" }) {
   return (
@@ -25,20 +25,17 @@ function CursorArrow({ label, color = "#121212" }) {
 /* ---------- 01 Subscribe ---------- */
 function SubscribeVisual() {
   const [joined, setJoined] = useState(false);
-  useEffect(() => {
-    const t = setInterval(() => setJoined((v) => !v), 2600);
-    return () => clearInterval(t);
-  }, []);
+  const ref = useRef(null);
+  useVisibleInterval(ref, () => setJoined((v) => !v), 2600);
 
   return (
-    <div className="absolute inset-x-5 top-5">
-      <motion.div
-        animate={{ y: [0, -6, 0], rotate: [-8, 4, -8] }}
-        transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -left-3 top-8 z-20"
+    <div ref={ref} className="absolute inset-x-5 top-5">
+      <div
+        className="idle-float absolute -left-3 top-8 z-20"
+        style={{ "--bob": "-6px", "--dur": "5s", "--dur-r": "2.5s", "--r0": "-8deg", "--r1": "4deg" }}
       >
         <Smiley className="h-11 w-11 drop-shadow-xl" color="#ff6a13" />
-      </motion.div>
+      </div>
       <div className="relative ml-5 rounded-2xl bg-[#141414] p-4 text-white shadow-[0_30px_50px_-20px_rgba(0,0,0,.7),inset_0_1px_0_rgba(255,255,255,.08)] transition duration-700 group-hover:-translate-y-2 group-hover:-rotate-2">
         <div className="flex items-center justify-between text-[10px] text-white/55">
           <span>Monthly club</span>
@@ -69,8 +66,9 @@ function SubscribeVisual() {
             {joined ? "You're in!" : "Join today"}
           </motion.span>
           <motion.div
-            className="absolute z-10"
-            animate={{ left: joined ? 66 : 190, top: joined ? 22 : 46, opacity: 1 }}
+            className="absolute left-0 top-0 z-10"
+            initial={false}
+            animate={{ x: joined ? 66 : 190, y: joined ? 22 : 46 }}
             transition={{ duration: 0.9, ease }}
           >
             <CursorArrow />
@@ -95,39 +93,36 @@ const pills = [
 
 function RequestVisual() {
   const [active, setActive] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setActive((v) => (v + 3) % pills.length), 1700);
-    return () => clearInterval(t);
-  }, []);
+  const ref = useRef(null);
+  useVisibleInterval(ref, () => setActive((v) => (v + 3) % pills.length), 1700);
   const p = pills[active];
 
   return (
-    <div className="absolute inset-0">
+    <div ref={ref} className="absolute inset-0">
       {pills.map((pl, i) => (
         <motion.span
           key={pl.t}
-          className={`absolute whitespace-nowrap rounded-full px-2.5 py-1 text-[9px] font-medium shadow-[0_6px_14px_-6px_rgba(0,0,0,.35)] transition-colors duration-300 ${
-            i === active ? "bg-ink text-white" : "bg-white/90 text-ink backdrop-blur"
+          className={`idle-bob absolute whitespace-nowrap rounded-full px-2.5 py-1 text-[9px] font-medium shadow-[0_6px_14px_-6px_rgba(0,0,0,.35)] transition-colors duration-300 ${
+            i === active ? "bg-ink text-white" : "bg-white/90 text-ink"
           }`}
-          style={{ left: `${pl.x}%`, top: `${pl.y}%` }}
-          animate={{ y: [0, i % 2 ? -5 : 5, 0], scale: i === active ? 1.12 : 1 }}
-          transition={{ y: { duration: 4 + (i % 3), repeat: Infinity, ease: "easeInOut", delay: i * 0.2 }, scale: { type: "spring", stiffness: 300 } }}
+          style={{ left: `${pl.x}%`, top: `${pl.y}%`, "--bob": `${i % 2 ? -5 : 5}px`, "--dur": `${4 + (i % 3)}s`, "--delay": `${i * 0.2}s` }}
+          initial={false}
+          animate={{ scale: i === active ? 1.12 : 1 }}
+          transition={{ type: "spring", stiffness: 300 }}
         >
           {pl.t}
         </motion.span>
       ))}
-      <motion.div
-        className="absolute left-1/2 top-[36%] grid h-[68px] w-[68px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[20px] bg-gradient-to-b from-[#2a2a2a] to-[#0e0e0e] shadow-[0_24px_40px_-12px_rgba(0,0,0,.7),inset_0_1px_0_rgba(255,255,255,.12)]"
-        animate={{ scale: [1, 1.06, 1] }}
-        transition={{ duration: 1.7, repeat: Infinity }}
-      >
+      <div className="idle-pulse absolute left-1/2 top-[36%] grid h-[68px] w-[68px] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-[20px] bg-gradient-to-b from-[#2a2a2a] to-[#0e0e0e] shadow-[0_24px_40px_-12px_rgba(0,0,0,.7),inset_0_1px_0_rgba(255,255,255,.12)]">
         <svg viewBox="0 0 24 24" className="h-8 w-8 text-white">
           <path d="M5 9 Q12 20 19 9" stroke="currentColor" strokeWidth="2.6" fill="none" strokeLinecap="round" />
         </svg>
-      </motion.div>
+      </div>
+      {/* Full-size layer moved by translate %, so the cursor glides without layout work. */}
       <motion.div
-        className="absolute z-10"
-        animate={{ left: `${p.x + 6}%`, top: `${p.y + 3}%` }}
+        className="pointer-events-none absolute inset-0 z-10"
+        initial={false}
+        animate={{ x: `${p.x + 6}%`, y: `${p.y + 3}%` }}
         transition={{ duration: 0.9, ease }}
       >
         <CursorArrow label="You" color="#ff2e88" />
@@ -176,14 +171,12 @@ function ReceiveVisual() {
     { r: -2, x: 0, y: 0 },
   ];
   const [n, setN] = useState(0);
-  useEffect(() => {
-    const t = setInterval(() => setN((v) => v + 1), 3000);
-    return () => clearInterval(t);
-  }, []);
+  const ref = useRef(null);
+  useVisibleInterval(ref, () => setN((v) => v + 1), 3000);
   const items = ["Logo v2", "Landing page", "Pitch deck", "App icon"];
 
   return (
-    <div className="absolute inset-x-0 top-6 flex justify-center">
+    <div ref={ref} className="absolute inset-x-0 top-6 flex justify-center">
       {base.map((b, i) => (
         <motion.div
           key={i}

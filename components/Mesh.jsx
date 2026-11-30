@@ -1,8 +1,11 @@
-"use client";
-
 /**
  * Liquid mesh-gradient surface: four large blurred colour blobs drifting
  * over a base colour, finished with film grain and a soft top sheen.
+ *
+ * Perf: blobs are soft radial gradients rather than `filter: blur()` layers
+ * (no per-frame GPU blur), and no permanent `will-change` — the browser
+ * promotes them only while animating. Animations pause offscreen via the
+ * global [data-offscreen] rule.
  */
 export const palettes = {
   sun: { base: "#ffb300", blobs: ["#fff35c", "#ff7a00", "#ffd000", "#ff4d6d"] },
@@ -29,14 +32,13 @@ export default function Mesh({ palette = "sun", className = "", children, offset
         {spots.map((s, i) => (
           <span
             key={i}
-            className="absolute rounded-full will-change-transform"
+            className="absolute rounded-full"
             style={{
               left: s.l,
               top: s.t,
               width: s.s,
               height: s.s,
-              background: `radial-gradient(circle, ${p.blobs[i]} 0%, ${p.blobs[i]}cc 35%, transparent 70%)`,
-              filter: "blur(28px)",
+              background: `radial-gradient(circle closest-side, ${p.blobs[i]} 0%, ${p.blobs[i]}d9 30%, ${p.blobs[i]}66 62%, ${p.blobs[i]}1a 85%, transparent 100%)`,
               animation: `${s.a} ease-in-out infinite`,
               animationDelay: `${offset - i * 2}s`,
             }}

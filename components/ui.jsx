@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useId, useRef, useState } from "react";
+import { motion, useInView } from "framer-motion";
 import { brand } from "@/lib/content";
 
 export const ease = [0.22, 1, 0.36, 1];
@@ -17,6 +17,23 @@ export function useFinePointer() {
     return () => mq.removeEventListener("change", on);
   }, []);
   return fine;
+}
+
+/**
+ * setInterval that only ticks while `ref` is on screen and the tab is visible,
+ * so idle carousels/demos don't keep re-rendering React in the background.
+ */
+export function useVisibleInterval(ref, callback, ms, enabled = true) {
+  const inView = useInView(ref, { margin: "100px" });
+  const cb = useRef(callback);
+  cb.current = callback;
+  useEffect(() => {
+    if (!inView || !enabled) return;
+    const t = setInterval(() => {
+      if (!document.hidden) cb.current();
+    }, ms);
+    return () => clearInterval(t);
+  }, [inView, enabled, ms]);
 }
 
 function mix(hex, target, amt) {

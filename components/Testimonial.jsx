@@ -1,25 +1,22 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { testimonials } from "@/lib/content";
-import { ease } from "./ui";
+import { ease, useVisibleInterval } from "./ui";
 
 export default function Testimonial() {
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
-
-  useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setI((v) => (v + 1) % testimonials.length), 5500);
-    return () => clearInterval(t);
-  }, [paused]);
+  const ref = useRef(null);
+  useVisibleInterval(ref, () => setI((v) => (v + 1) % testimonials.length), 5500, !paused);
 
   const t = testimonials[i];
   const words = `"${t.quote}"`.split(" ");
 
   return (
     <section
+      ref={ref}
       className="mx-auto max-w-3xl px-5 py-14 text-center md:py-20"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}

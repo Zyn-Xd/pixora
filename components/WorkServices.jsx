@@ -240,20 +240,15 @@ export default function WorkServices() {
 
       <Reveal delay={0.12}>
         <div ref={area} className="relative flex h-full min-h-[420px] flex-col items-center justify-center overflow-hidden rounded-[22px] bg-white p-6 text-center shadow-[0_20px_60px_-35px_rgba(0,0,0,.25)]">
-          <motion.div
-            className="absolute -left-12 top-6"
-            animate={{ y: [0, 14, 0], rotate: [0, 30, 0] }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+          <div
+            className="idle-float absolute -left-12 top-6"
+            style={{ "--bob": "14px", "--dur": "8s", "--dur-r": "4s", "--r1": "30deg" }}
           >
             <Smiley color="#ff2e88" face="#ffd21f" className="h-28 w-28" />
-          </motion.div>
-          <motion.div
-            className="absolute -right-12 top-[45%]"
-            animate={{ y: [0, -18, 0] }}
-            transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          >
+          </div>
+          <div className="idle-bob absolute -right-12 top-[45%]" style={{ "--bob": "-18px", "--dur": "7s" }}>
             <Smiley color="#2f3cff" face="#ffffff" className="h-24 w-24" blinkDelay={1.5} />
-          </motion.div>
+          </div>
           <div className="relative flex max-w-[280px] flex-wrap justify-center gap-x-2 gap-y-2.5">
             {services.map((s, i) => (
               <motion.span

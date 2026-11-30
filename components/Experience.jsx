@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, animate } from "framer-motion";
 import Lenis from "lenis";
 import { brand } from "@/lib/content";
@@ -10,12 +10,22 @@ import { Smiley, ease } from "./ui";
 export const INTRO = 1.75;
 
 function Preloader() {
-  const [n, setN] = useState(0);
   const [show, setShow] = useState(true);
+  const bar = useRef(null);
+  const count = useRef(null);
 
   useEffect(() => {
     document.documentElement.style.overflow = "hidden";
-    const c = animate(0, 100, { duration: 1.3, ease: [0.65, 0, 0.35, 1], onUpdate: (v) => setN(Math.round(v)) });
+    // Write progress straight to the DOM — no React re-render per frame.
+    const c = animate(0, 100, {
+      duration: 1.3,
+      ease: [0.65, 0, 0.35, 1],
+      onUpdate: (v) => {
+        const n = Math.round(v);
+        if (bar.current) bar.current.style.transform = `scaleX(${n / 100})`;
+        if (count.current) count.current.textContent = String(n).padStart(3, "0");
+      },
+    });
     const t = setTimeout(() => {
       setShow(false);
       document.documentElement.style.overflow = "";
@@ -53,9 +63,15 @@ function Preloader() {
             {brand.name}
           </motion.p>
           <div className="mt-6 h-[2px] w-40 overflow-hidden rounded-full bg-white/10">
-            <div className="h-full rounded-full bg-gradient-to-r from-sun via-rose to-volt" style={{ width: `${n}%` }} />
+            <div
+              ref={bar}
+              className="h-full origin-left rounded-full bg-gradient-to-r from-sun via-rose to-volt"
+              style={{ transform: "scaleX(0)" }}
+            />
           </div>
-          <p className="mt-3 font-mono text-[10px] tabular-nums text-white/40">{String(n).padStart(3, "0")}</p>
+          <p ref={count} className="mt-3 font-mono text-[10px] tabular-nums text-white/40">
+            000
+          </p>
         </motion.div>
       )}
     </AnimatePresence>
@@ -80,11 +96,33 @@ function SmoothScroll() {
   return null;
 }
 
+/**
+ * Flags top-level page blocks that are offscreen with [data-offscreen], which
+ * pauses every CSS animation inside them (see globals.css). One observer for
+ * the whole page instead of per-component work.
+ */
+function PauseOffscreen() {
+  useEffect(() => {
+    if (!("IntersectionObserver" in window)) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.toggleAttribute("data-offscreen", !e.isIntersecting);
+      },
+      { rootMargin: "200px 0px" }
+    );
+    const targets = document.querySelectorAll("main > *, footer");
+    targets.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+  return null;
+}
+
 export default function Experience() {
   return (
     <>
       <Preloader />
       <SmoothScroll />
+      <PauseOffscreen />
     </>
   );
 }

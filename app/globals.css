@@ -1,10 +1,9 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap");
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Inter Tight", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: var(--font-inter-tight), "Inter Tight", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-instrument-serif), "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-canvas: #ece8ee;
   --color-ink: #121212;
@@ -17,8 +16,6 @@
 
   --animate-marquee: marquee 32s linear infinite;
   --animate-blink: blink 4.5s ease-in-out infinite;
-  --animate-mesh: mesh 14s ease-in-out infinite alternate;
-  --animate-float: float 6s ease-in-out infinite;
   --animate-ping-slow: ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
 
   @keyframes marquee {
@@ -28,11 +25,6 @@
   @keyframes blink {
     0%, 90%, 100% { transform: scaleY(1); }
     94% { transform: scaleY(0.1); }
-  }
-  @keyframes mesh {
-    0% { background-position: 0% 0%; }
-    50% { background-position: 100% 60%; }
-    100% { background-position: 30% 100%; }
   }
   @keyframes drift-a {
     0%, 100% { transform: translate(0, 0) scale(1); }
@@ -52,10 +44,6 @@
     0%, 100% { transform: translate(0, 0) rotate(0deg); }
     50% { transform: translate(-14%, -16%) rotate(40deg); }
   }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-8px); }
-  }
 }
 
 @layer base {
@@ -71,75 +59,6 @@
   ::selection { background: var(--color-sun); color: var(--color-ink); }
 }
 
-/* --- Signature gradients (soft mesh blends) --- */
-@utility grad-sun {
-  background-color: #ffc400;
-  background-image:
-    radial-gradient(60% 55% at 15% 20%, #ffe94a 0%, transparent 70%),
-    radial-gradient(55% 60% at 85% 30%, #ff9a1f 0%, transparent 70%),
-    radial-gradient(70% 60% at 30% 95%, #ff6a13 0%, transparent 70%),
-    radial-gradient(50% 50% at 90% 90%, #ffd400 0%, transparent 70%);
-  background-size: 180% 180%;
-}
-@utility grad-ocean {
-  background-color: #2f3cff;
-  background-image:
-    radial-gradient(55% 50% at 15% 15%, #ff4fd8 0%, transparent 70%),
-    radial-gradient(50% 50% at 90% 20%, #5a7bff 0%, transparent 70%),
-    radial-gradient(60% 60% at 20% 90%, #1d22e8 0%, transparent 70%),
-    radial-gradient(45% 45% at 85% 85%, #b23bff 0%, transparent 70%);
-  background-size: 180% 180%;
-}
-@utility grad-ember {
-  background-color: #ff4a1c;
-  background-image:
-    radial-gradient(55% 55% at 20% 15%, #ff2e88 0%, transparent 70%),
-    radial-gradient(50% 50% at 85% 20%, #ffb11f 0%, transparent 70%),
-    radial-gradient(60% 60% at 30% 90%, #ff6a13 0%, transparent 70%),
-    radial-gradient(40% 40% at 90% 85%, #e0115f 0%, transparent 70%);
-  background-size: 180% 180%;
-}
-@utility grad-hero {
-  background-color: #b13bff;
-  background-image:
-    radial-gradient(50% 45% at 10% 10%, #ff4fd8 0%, transparent 70%),
-    radial-gradient(55% 50% at 90% 15%, #ff7a1a 0%, transparent 70%),
-    radial-gradient(60% 55% at 15% 85%, #3b5bff 0%, transparent 70%),
-    radial-gradient(55% 55% at 85% 90%, #ff2e88 0%, transparent 70%),
-    radial-gradient(40% 40% at 50% 50%, #ffb800 0%, transparent 70%);
-  background-size: 200% 200%;
-}
-@utility grad-lime {
-  background-color: #12c86b;
-  background-image:
-    radial-gradient(55% 55% at 15% 15%, #b6ff3b 0%, transparent 70%),
-    radial-gradient(50% 50% at 90% 20%, #ff2e88 0%, transparent 70%),
-    radial-gradient(60% 60% at 20% 90%, #00a3ff 0%, transparent 70%);
-  background-size: 180% 180%;
-}
-@utility grad-fire {
-  background-color: #ff2a2a;
-  background-image:
-    radial-gradient(55% 55% at 15% 15%, #ff8a00 0%, transparent 70%),
-    radial-gradient(50% 50% at 90% 25%, #ff2e88 0%, transparent 70%),
-    radial-gradient(60% 60% at 30% 95%, #b4005a 0%, transparent 70%);
-  background-size: 180% 180%;
-}
-
-@utility noise {
-  position: relative;
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.18;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    border-radius: inherit;
-  }
-}
-
 @utility no-scrollbar {
   scrollbar-width: none;
   &::-webkit-scrollbar { display: none; }
@@ -147,6 +66,55 @@
 
 @utility mask-fade-x {
   mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent);
+}
+
+/*
+ * Looping "idle" motion runs in CSS (compositor-friendly) instead of JS.
+ * They animate the individual `translate` / `rotate` / `scale` properties so
+ * they compose with any transform framer-motion sets on the same element.
+ * Tune per element with --bob / --r0 / --r1 / --dur / --delay.
+ */
+@utility idle-bob {
+  animation: bob var(--dur, 4s) ease-in-out var(--delay, 0s) infinite;
+}
+@utility idle-sway {
+  animation: sway var(--dur, 5s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@utility idle-float {
+  animation:
+    bob var(--dur, 4s) ease-in-out var(--delay, 0s) infinite,
+    sway var(--dur-r, var(--dur, 4s)) ease-in-out var(--delay, 0s) infinite alternate;
+}
+@utility idle-wiggle {
+  animation: wiggle 5s ease-in-out infinite;
+}
+@utility idle-pulse {
+  animation: pulse-soft var(--dur, 1.7s) ease-in-out infinite;
+}
+
+@keyframes bob {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 var(--bob, -6px); }
+}
+@keyframes sway {
+  from { rotate: var(--r0, 0deg); }
+  to { rotate: var(--r1, 6deg); }
+}
+@keyframes wiggle {
+  0%, 60%, 100% { rotate: 0deg; }
+  20% { rotate: -10deg; }
+  40% { rotate: 10deg; }
+}
+@keyframes pulse-soft {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.06; }
+}
+
+/* Sections scrolled out of view stop all CSS animation work (see Experience.jsx). */
+[data-offscreen] *,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

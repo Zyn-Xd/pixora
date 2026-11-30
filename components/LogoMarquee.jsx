@@ -1,5 +1,3 @@
-"use client";
-
 import { clients } from "@/lib/content";
 
 export default function LogoMarquee({ reverse = false }) {
