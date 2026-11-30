@@ -225,7 +225,7 @@ export default function HowItWorks() {
   return (
     <section className="mx-auto max-w-6xl px-5 py-16 md:py-24">
       <SplitHeading
-        className="text-center text-[36px] leading-[1.02] tracking-[-0.045em] md:text-[54px]"
+        className="text-center text-[30px] leading-[1.02] min-[380px]:text-[36px] tracking-[-0.045em] md:text-[54px]"
         segments={["The way design", { text: "should've" }, "\n", "been done in the first place"]}
       />
       <div className="mt-12 grid gap-4 md:grid-cols-3">

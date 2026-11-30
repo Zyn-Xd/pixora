@@ -159,9 +159,9 @@ export default function Hero() {
       className="relative"
     >
       <motion.div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: bg }} />
-      <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 pb-16 pt-28 md:grid-cols-[1.25fr_1fr] md:pb-28 md:pt-40">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-28 md:gap-14 md:grid-cols-[1.25fr_1fr] md:pb-28 md:pt-40">
         <div>
-          <h1 className="text-[50px] font-normal leading-[0.96] tracking-[-0.05em] sm:text-[70px] md:text-[86px]">
+          <h1 className="text-[42px] font-normal leading-[0.96] tracking-[-0.05em] min-[380px]:text-[50px] sm:text-[70px] md:text-[86px]">
             <span className="block overflow-hidden pb-[0.08em]">
               <motion.span className="block" variants={line} custom={0} initial="hidden" animate="show">
                 A design studio

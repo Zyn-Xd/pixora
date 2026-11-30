@@ -5,7 +5,7 @@ import { animate, motion, useInView } from "framer-motion";
 import { CircleCheck, Pause } from "lucide-react";
 import { brand, pricing } from "@/lib/content";
 import Mesh from "./Mesh";
-import { Eyebrow, Magnetic, Reveal, Smiley, SplitHeading, StartPill, ease } from "./ui";
+import { Eyebrow, Magnetic, Reveal, Smiley, SplitHeading, StartPill, ease, useFinePointer } from "./ui";
 
 function AnimatedNumber({ value }) {
   const ref = useRef(null);
@@ -36,10 +36,10 @@ function MemberCard() {
     { c: "#ffd21f", f: "#121212", x: "34%", y: "44%" },
     { c: "#ff4a1c", f: "#ffd21f", x: "62%", y: "60%" },
   ];
+  const fine = useFinePointer();
   return (
     <motion.div
-      data-cursor="drag"
-      drag
+      drag={fine}
       dragSnapToOrigin
       dragElastic={0.5}
       initial={{ rotate: -24, y: -40, opacity: 0 }}
@@ -47,7 +47,7 @@ function MemberCard() {
       viewport={{ once: true }}
       transition={{ type: "spring", stiffness: 90, damping: 12, delay: 0.2 }}
       whileHover={{ rotate: -4, scale: 1.04, transition: { type: "spring", stiffness: 200, damping: 14 } }}
-      className="absolute -left-6 -top-10 z-10 w-[78%] rounded-[20px] shadow-[0_40px_60px_-25px_rgba(80,0,120,.6)] md:-left-10 md:-top-14"
+      className="absolute -top-10 left-3 z-10 w-[74%] rounded-[20px] shadow-[0_40px_60px_-25px_rgba(80,0,120,.6)] sm:-left-6 sm:w-[78%] md:-left-10 md:-top-14"
     >
       <Mesh palette="hero" className="aspect-[1.55] rounded-[20px]">
       {faces.map((f, i) => (
@@ -76,7 +76,7 @@ export default function Pricing() {
       <div className="text-center">
         <Eyebrow>Pricing</Eyebrow>
         <SplitHeading
-          className="mt-5 text-[40px] leading-[0.98] tracking-[-0.045em] md:text-[58px]"
+          className="mt-5 text-[34px] leading-[0.98] tracking-[-0.045em] min-[380px]:text-[40px] md:text-[58px]"
           segments={["One subscription,", "\n", { text: "endless possibilities" }]}
         />
       </div>

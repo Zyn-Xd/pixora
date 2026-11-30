@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, X } from "lucide-react";
 import { services, work } from "@/lib/content";
 import Mesh from "./Mesh";
-import { Reveal, Smiley, ease } from "./ui";
+import { Reveal, Smiley, ease, useFinePointer } from "./ui";
 
 /** Code-drawn "project" artwork so the site ships without image assets. */
 export function WorkArt({ variant, className = "" }) {
@@ -13,13 +13,13 @@ export function WorkArt({ variant, className = "" }) {
   switch (variant) {
     case "finance":
       return (
-        <div className={`${base} bg-gradient-to-b from-[#17171c] to-[#0a0a0d] p-4 text-white`}>
+        <div className={`${base} bg-gradient-to-b from-[#17171c] to-[#0a0a0d] p-2.5 text-white sm:p-4`}>
           <div className="flex items-center justify-between text-[9px] text-white/45">
             <span className="flex items-center gap-1"><i className="h-2 w-2 rounded-full bg-lime" />Ledgerly</span>
             <span>Aug</span>
           </div>
-          <p className="mt-3 text-[9px] text-white/45">Total balance</p>
-          <p className="text-[24px] font-medium tracking-[-0.03em]">$48,210<span className="text-white/40">.52</span></p>
+          <p className="mt-2 text-[9px] text-white/45 sm:mt-3">Total balance</p>
+          <p className="text-[17px] font-medium tracking-[-0.03em] sm:text-[24px]">$48,210<span className="text-white/40">.52</span></p>
           <Mesh palette="lime" offset={-6} className="mt-3 h-[30%] rounded-xl p-2.5">
             <div className="flex h-full flex-col justify-between">
               <i className="h-2.5 w-4 rounded-sm bg-white/70" />
@@ -196,6 +196,7 @@ function Award({ title, sub }) {
 export default function WorkServices() {
   const [open, setOpen] = useState(false);
   const area = useRef(null);
+  const fine = useFinePointer();
   const collage = [
     { v: "finance", r: -10, x: "4%", y: 30, z: 1 },
     { v: "beauty", r: -3, x: "34%", y: 4, z: 3 },
@@ -206,7 +207,7 @@ export default function WorkServices() {
     <section id="work" className="mx-auto grid max-w-6xl gap-4 px-5 py-10 md:grid-cols-[1.5fr_1fr]">
       <Reveal>
         <motion.div initial="rest" whileHover="hover" className="flex h-full flex-col overflow-hidden rounded-[22px] bg-white p-5 shadow-[0_20px_60px_-35px_rgba(0,0,0,.25)]">
-          <div className="relative -mx-5 -mt-5 h-60 overflow-hidden bg-gradient-to-b from-[#f3f0f4] to-white md:h-72">
+          <div className="relative -mx-5 -mt-5 h-52 overflow-hidden bg-gradient-to-b min-[400px]:h-60 from-[#f3f0f4] to-white md:h-72">
             {collage.map((c, i) => (
               <motion.div
                 key={c.v}
@@ -257,11 +258,10 @@ export default function WorkServices() {
             {services.map((s, i) => (
               <motion.span
                 key={s}
-                drag
+                drag={fine}
                 dragConstraints={area}
                 dragSnapToOrigin
                 dragElastic={0.4}
-                data-cursor="drag"
                 whileDrag={{ scale: 1.15, rotate: i % 2 ? 6 : -6, zIndex: 10 }}
                 whileHover={{ y: -3 }}
                 initial={{ opacity: 0, scale: 0.6 }}
@@ -274,7 +274,7 @@ export default function WorkServices() {
               </motion.span>
             ))}
           </div>
-          <p className="mt-3 font-mono text-[8px] uppercase tracking-widest text-ink/30">drag us around</p>
+          <p className="mt-3 font-mono text-[8px] uppercase tracking-widest text-ink/30 pointer-coarse:hidden">drag us around</p>
           <h3 className="mt-8 text-[20px] font-medium leading-tight tracking-tight">
             Apps, websites,
             <br />

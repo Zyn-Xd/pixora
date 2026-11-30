@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { brand, timeSlots } from "@/lib/content";
-import { Logo, Reveal, Smiley, SplitHeading, ease } from "./ui";
+import { Logo, Reveal, Smiley, SplitHeading, ease, useFinePointer } from "./ui";
 
 const WEEK = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const strip = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -190,16 +190,16 @@ const pile = [
 
 function SmileyPile() {
   const box = useRef(null);
+  const fine = useFinePointer();
   return (
-    <div ref={box} className="relative h-[230px] w-full max-w-[490px] origin-bottom-left scale-[.72] sm:scale-100">
+    <div ref={box} className="relative h-[230px] w-full max-w-[490px] origin-bottom-left scale-[.62] min-[380px]:scale-[.72] sm:scale-100">
       {pile.map((p, i) => (
         <motion.div
           key={i}
-          drag
+          drag={fine}
           dragConstraints={box}
           dragElastic={0.3}
           dragSnapToOrigin
-          data-cursor="drag"
           className="absolute cursor-grab active:cursor-grabbing"
           style={{ left: p.x, top: p.y, width: p.s, zIndex: i }}
           initial={{ y: 260, rotate: p.r * 3 }}
@@ -226,7 +226,7 @@ export default function Footer() {
         <div className="mt-10 grid items-start gap-10 md:grid-cols-[1.3fr_1fr]">
           <div>
             <SplitHeading
-              className="text-[40px] leading-[0.98] tracking-[-0.045em] md:text-[56px]"
+              className="text-[34px] leading-[0.98] tracking-[-0.045em] min-[380px]:text-[40px] md:text-[56px]"
               segments={[`See if ${brand.name} is`, "\n", "the right fit for you", "\n", { text: "(it totally is)" }]}
             />
             <Reveal delay={0.2}>

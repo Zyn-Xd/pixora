@@ -1,10 +1,23 @@
 "use client";
 
-import { useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { motion } from "framer-motion";
 import { brand } from "@/lib/content";
 
 export const ease = [0.22, 1, 0.36, 1];
+
+/** True only on mouse/trackpad devices. Used to switch off drag on touch screens so it doesn't block page scrolling. */
+export function useFinePointer() {
+  const [fine, setFine] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(pointer: fine)");
+    setFine(mq.matches);
+    const on = (e) => setFine(e.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return fine;
+}
 
 function mix(hex, target, amt) {
   const h = hex.replace("#", "");

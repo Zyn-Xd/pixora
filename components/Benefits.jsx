@@ -53,7 +53,7 @@ export default function Benefits() {
       <div className="text-center">
         <Eyebrow>Membership benefits</Eyebrow>
         <SplitHeading
-          className="mt-5 text-[40px] leading-[1] tracking-[-0.045em] md:text-[60px]"
+          className="mt-5 text-[32px] leading-[1] tracking-[-0.045em] min-[380px]:text-[38px] sm:text-[44px] md:text-[60px]"
           segments={['It\'s "you\'ll never go', "\n", 'back"', { text: "better" }]}
         />
         <Reveal delay={0.2}>
